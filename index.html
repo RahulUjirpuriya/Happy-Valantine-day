@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Question for You ❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&family=Sacramento&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            font-family: 'Poppins', sans-serif;
+            touch-action: none;
+        }
+
+        /* --- STAGE 1: Proposal CSS --- */
+        #proposal-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            background: linear-gradient(135deg, #ffd1ff 0%, #fad0c4 100%);
+            text-align: center;
+            padding: 20px;
+        }
+
+        #proposal-container h1 {
+            font-family: 'Sacramento', cursive;
+            font-size: 3.5rem;
+            color: #d63384;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.5);
+        }
+
+        .proposal-buttons {
+            display: flex;
+            gap: 20px;
+            position: relative;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            transition: transform 0.2s;
+        }
+
+        #yes-btn {
+            background: #ff4081;
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 64, 129, 0.4);
+        }
+
+        #no-btn {
+            background: #fff;
+            color: #555;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: relative; /* Important for moving it */
+        }
+
+        /* --- STAGE 2: Game CSS --- */
+        #game-container {
+            display: none; /* Hidden initially */
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: block;
+        }
+
+        #ui-layer {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #ui-layer h2 {
+            color: #d63384;
+            font-family: 'Sacramento', cursive;
+            font-size: 2.5rem;
+            margin: 0;
+        }
+
+        #start-btn {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            background: #ff4081;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 64, 129, 0.4);
+            font-family: 'Sacramento', cursive;
+            position: absolute;
+            z-index: 50;
+        }
+
+        /* --- STAGE 3: Message CSS --- */
+        #message-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 240, 245, 0.95);
+            z-index: 20;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow-y: auto;
+            padding: 20px;
+            box-sizing: border-box;
+            animation: fadeIn 2s ease;
+        }
+
+        .love-letter {
+            background: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.3);
+            max-width: 600px;
+            width: 90%;
+            border: 2px solid #ffbad2;
+            position: relative;
+        }
+
+        .love-gif {
+            width: 100%;
+            max-width: 300px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* Spotify Player Style */
+        .spotify-player {
+            margin: 20px 0;
+            width: 100%;
+            border-radius: 12px;
+        }
+
+        .love-letter h1 {
+            font-family: 'Sacramento', cursive;
+            color: #ff4081;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            margin-top: 0;
+        }
+
+        .love-text {
+            color: #444;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            text-align: left;
+        }
+
+        .highlight { color: #d63384; font-weight: 600; }
+
+        .floating-heart {
+            position: absolute;
+            color: #ff4081;
+            animation: float Up 5s linear infinite;
+            opacity: 0.7;
+            z-index: 15;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="proposal-container">
+        <h1>Will you be my Valentine? 🌹</h1>
+        <div class="proposal-buttons">
+            <button id="yes-btn" class="btn">Yes! 💖</button>
+            <button id="no-btn" class="btn">No 😢</button>
+        </div>
+    </div>
+
+    <div id="game-container">
+        <div id="ui-layer">
+            <h2>Catch My Heart! 💖</h2>
+            <p style="color:#555;">Score 15 to see my message!</p>
+            <h3 id="score-board" style="color:#d63384;">Score: 0 / 15</h3>
+        </div>
+        <button id="start-btn" onclick="startGame()">Tap to Start Game</button>
+        <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <div id="message-container">
+        <div class="love-letter">
+            
+            <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExMzhubWF4Znd4MTRxejR4c2g0bDRsZzJ5aHh6bW5kZzV5aDV5aHh6bSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/IgpsYqH5k9ZAlj76sW/giphy.gif" alt="Cute Love GIF" class="love-gif">
+            
+            <h1>My Dearest Valentine</h1>
+            
+            <div class="love-text">
+                <p>Meri life ka sabse khoobsurat hissa banne ke liye thank you! Tumhare saath har din Valentine’s Day jaisa lagta hai. <strong>I love you so much! 💖🌹</strong></p>
+                <p>Duniya mein mere liye tumse zyada special koi nahi hai. Meri har khushi tumse shuru aur tum par hi khatam hoti hai. <span class="highlight">Happy Valentine’s Day, my Love! 💍✨</span></p>
+                <p>Pata nahi tha ki pyaar itna sukoon deta hai, jab tak tum meri life mein nahi aayi. Tum meri duniya ka sabse pyara tohfa ho. 🎁👩‍❤️‍👨</p>
+                <p>Bas tumhara saath chahiye, chahe raste kaise bhi ho. Tumhare bina meri har baat adhuri hai. Mere hamesha saath rehna! 👫💫</p>
+                <p>Tumhari smile hi meri asli Valentine’s Day party hai. I promise ki main tumhari smile kabhi kam nahi hone dunga. <strong>Love you forever! 🎀😘</strong></p>
+            </div>
+
+            <iframe class="spotify-player" style="border-radius:12px" src="https://open.spotify.com/embed/track/61DmFnJuKCvK7cGXjGMuGf?utm_source=generator&theme=0" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            </div>
+    </div>
+
+    <script>
+        // --- PROPOSAL LOGIC ---
+        const proposalContainer = document.getElementById('proposal-container');
+        const gameContainer = document.getElementById('game-container');
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+
+        function moveNoButton() {
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 50);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 50);
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+        }
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('touchstart', moveNoButton);
+
+        yesBtn.addEventListener('click', () => {
+            proposalContainer.style.display = 'none';
+            gameContainer.style.display = 'flex';
+            resize();
+        });
+
+
+        // --- GAME LOGIC ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreBoard = document.getElementById('score-board');
+        const messageContainer = document.getElementById('message-container');
+        const startBtn = document.getElementById('start-btn');
+
+        function resize() {
+            canvas.width = window.innerWidth > 500 ? 400 : window.innerWidth - 40;
+            canvas.height = window.innerHeight * 0.65;
+        }
+        window.addEventListener('resize', resize);
+
+        let gameRunning = false;
+        let score = 0;
+        let hearts = [];
+        let basket = { x: 0, y: 0, width: 60, height: 60 };
+
+        function initBasketPosition() {
+             basket.x = canvas.width / 2 - 30;
+             basket.y = canvas.height - 70;
+        }
+
+        function moveBasket(e) {
+            if (!gameRunning) return;
+            const rect = canvas.getBoundingClientRect();
+            let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            let relativeX = clientX - rect.left;
+            if(relativeX > 0 && relativeX < canvas.width) {
+                basket.x = relativeX - basket.width / 2;
+            }
+        }
+        canvas.addEventListener('mousemove', moveBasket);
+        canvas.addEventListener('touchmove', moveBasket, {passive: false});
+
+        function startGame() {
+            startBtn.style.display = 'none';
+            gameRunning = true;
+            score = 0;
+            hearts = [];
+            scoreBoard.innerText = "Score: 0 / 15";
+            initBasketPosition();
+            loop();
+            spawnHearts();
+        }
+
+        function spawnHearts() {
+            if (!gameRunning) return;
+            let heartInterval = setInterval(() => {
+                if (gameRunning) {
+                    hearts.push({
+                        x: Math.random() * (canvas.width - 30),
+                        y: -30,
+                        speed: Math.random() * 3 + 2,
+                        size: Math.random() * 20 + 20
+                    });
+                } else {
+                    clearInterval(heartInterval);
+                }
+            }, 800);
+        }
+
+        function loop() {
+            if (!gameRunning) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.font = "50px Arial";
+            ctx.fillText("🧺", basket.x, basket.y + 45);
+
+            for (let i = 0; i < hearts.length; i++) {
+                let h = hearts[i];
+                h.y += h.speed;
+                ctx.font = `${h.size}px Arial`;
+                ctx.fillText("💖", h.x, h.y);
+
+                if (h.x < basket.x + basket.width && h.x + h.size > basket.x && h.y < basket.y + basket.height && h.y + h.size > basket.y) {
+                    score++;
+                    scoreBoard.innerText = `Score: ${score} / 15`;
+                    hearts.splice(i, 1);
+                    i--;
+                    if (score >= 15) gameWin();
+                }
+                if (h.y > canvas.height) { hearts.splice(i, 1); i--; }
+            }
+            requestAnimationFrame(loop);
+        }
+
+        function gameWin() {
+            gameRunning = false;
+            gameContainer.style.display = 'none';
+            messageContainer.style.display = 'flex';
+            createFloatingHearts();
+        }
+
+        function createFloatingHearts() {
+            for(let i=0; i<30; i++) {
+                let heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.className = 'floating-heart';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = Math.random() * 3 + 2 + 's';
+                heart.style.fontSize = Math.random() * 20 + 20 + 'px';
+                document.body.appendChild(heart);
+            }
+        }
+    </script>
+</body>
+</html>
+
